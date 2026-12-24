@@ -546,9 +546,6 @@ function drawBins(){
     rr(ctx,b.x+ox,b.y,b.w,b.h,14);ctx.fill();
     ctx.save();
     rr(ctx,b.x+ox+2,b.y+3,b.w-4,b.h-5,12);ctx.clip();
-    ctx.globalAlpha=hov?0.45:0.20;
-    d.draw(ctx,b.x+b.w/2+ox,b.y+b.h*0.48,b.h*0.20,T*0.6,d.color);
-    ctx.globalAlpha=1;
     for(const f of b.fadePile){ctx.globalAlpha=Math.max(0,f.fade/0.9);drawPileItem(b,f,ox,true)}
     ctx.globalAlpha=1;
     for(const p of b.pile)if(p.settled)drawPileItem(b,p,ox,false);
