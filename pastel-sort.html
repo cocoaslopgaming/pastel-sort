@@ -273,7 +273,7 @@ function drawCrown(g,x,y,r,t,c){
 
 /* ---------- state ---------- */
 const SAVE_KEY='pastelSortSaveV1';
-let score=0,combo=0,total=0,counts={},soundOn=true,hintSeen=false,unlockedMax=0;
+let score=0,combo=0,total=0,counts={},soundOn=true,hintSeen=false,unlockedMax=0,jarStars=0;
 let items=[],bins=[],particles=[],floaters=[],bgDots=[];
 let banner=null,bannerQ=[];
 let dragItem=null,dragPid=null,hoverBin=null;
@@ -407,6 +407,8 @@ function addToPile(b,tid,fx,fy){
     b.pile=[];b.fullT=0.9;sndFull();
     burst(b.x+b.w/2,b.y+b.h*0.4,DEFS[tid].color,20);
     starBurst(b.x+b.w/2,b.y+b.h*0.4);
+    jarStars++;
+    if(jarStars>=5){jarStars=0;tone(784,0.1,'sine',0.08);tone(1047,0.14,'sine',0.07,0.08);for(let s=0;s<3;s++)starBurst(W*(0.25+0.25*s),H*0.7);}
   }
 }
 function starBurst(x,y){
@@ -439,7 +441,6 @@ function doCorrect(b){
   combo++;total++;
   b.pulse=1;
   floaters.push({x:b.x+b.w/2,y:b.y-6,txt:'\u2726',c:DEFS[b.type].color,life:0.7,max:0.7});
-  if(combo>0&&combo%3===0&&combo<=15)floaters.push({x:W/2,y:38,txt:'\u2726',c:PAL.gold,life:0.8,max:0.8});
   burst(b.x+b.w/2,b.y+b.h*0.3,DEFS[b.type].color,8);
   const it=dragItem;dragItem=null;dragPid=null;
   const ix=items.indexOf(it);if(ix>=0)items.splice(ix,1);
@@ -611,7 +612,7 @@ function star5(g,x,y,r,rot){
   }
   g.closePath();g.fill();
 }
-function stars(){return Math.min(5,Math.floor(combo/3))}
+function stars(){return jarStars}
 function drawHUD(){
   ctx.textAlign='left';ctx.textBaseline='middle';
   ctx.fillStyle='rgba(255,255,255,0.30)';
@@ -688,7 +689,7 @@ function drawHint(){
   ctx.fillStyle='#fff';
   ctx.font='500 15px system-ui,sans-serif';
   ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.fillText('\ud83d\udc46 drag each item into its matching bin',W/2,y);
+  ctx.fillText('\ud83d\udc46 drop items into any jar - no rules!',W/2,y);
   ctx.globalAlpha=1;
 }
 function drawBanner(){
@@ -804,8 +805,7 @@ function endDrag(e){
   if(e.pointerId!==dragPid||!dragItem)return;
   const b=binAt(dragItem.x,dragItem.y);
   if(b){
-    if(b.type===dragItem.type)doCorrect(b);
-    else doWrong(b);
+    doCorrect(b);
   }else{
     dragItem.state='return';dragItem=null;dragPid=null;
   }
@@ -844,7 +844,7 @@ init();
 window.GAME={
   get state(){
     return {
-      combo:combo,total:total,unlockedMax:unlockedMax,streak:Math.min(5,Math.floor(combo/3)),
+      combo:combo,total:total,unlockedMax:unlockedMax,streak:jarStars,
       items:items.map(i=>({type:i.type,state:i.state,x:Math.round(i.x),y:Math.round(i.y),slot:i.slot})),
       bins:bins.map(b=>({type:b.type,x:Math.round(b.x),y:Math.round(b.y),w:b.w,h:b.h,pile:b.pile.length,full:b.fullT>0})),
       banner:banner?TIERS[banner.tier].types.slice():null,
@@ -855,7 +855,7 @@ window.GAME={
   addSorts:function(n){for(let i=0;i<n;i++){total++;checkUnlock()}save()},
   fillPile:function(tid){const b=bins.find(x=>x.type===tid);if(!b)return;const g=pileGeom(b);for(let k=0;k<g.cap;k++)addToPile(b,tid,b.x+b.w/2,b.y+b.h*0.3);},
   reset:function(){
-    score=0;combo=0;total=0;counts={};hintSeen=false;unlockedMax=0
+    score=0;combo=0;total=0;counts={};hintSeen=false;unlockedMax=0;jarStars=0
     banner=null;bannerQ=[];items=[];particles=[];floaters=[];bins=[];
     for(const tid of TIERS[0].types)bins.push(mkBin(tid));
     layout();
